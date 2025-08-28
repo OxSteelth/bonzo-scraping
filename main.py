@@ -97,62 +97,14 @@ class SettingsDialog(QDialog, Ui_Settings_Dialog):
             self.te_exec_time.setTime(exec_time)
 
     def slot_save(self):
-        # check login url
-        login_url = self.le_login_url.text().strip()
-        if not login_url:
-            QMessageBox.warning(self, APP_NAME, "Please input login url.")
-            return
-        # check email
-        email = self.le_email.text().strip()
-        if not email:
-            QMessageBox.warning(self, APP_NAME, "Please input email.")
-            return
-        # check password
-        password = self.le_password.text().strip()
-        if not password:
-            QMessageBox.warning(self, APP_NAME, "Please input password.")
-            return
-        # check outlet
-        outlet = self.le_outlet.text().strip()
-        if not outlet:
-            QMessageBox.warning(self, APP_NAME, "Please input outlet.")
-            return
         # check target url
         target_url = self.le_target_url.text().strip()
         if not target_url:
             QMessageBox.warning(self, APP_NAME, "Please input target url.")
             return
-        # check date from
-        date_from = self.de_from.date()
-        if not date_from:
-            QMessageBox.warning(self, APP_NAME, "Please input date from.")
-            return
-        # check date to
-        date_to = self.de_to.date()
-        if not date_to:
-            QMessageBox.warning(self, APP_NAME, "Please input date to.")
-            return
-        # check folder id
-        folder_id = self.le_folder_id.text().strip()
-        if not folder_id:
-            QMessageBox.warning(self, APP_NAME, "Please input folder id.")
-            return
-        # check exec time
-        exec_time = self.te_exec_time.time()
-        if not exec_time:
-            QMessageBox.warning(self, APP_NAME, "Please input exec time.")
-            return
         # save to registry
         settings = QSettings(APP_NAME, "Bot")
-        settings.setValue("login_url", login_url)
-        settings.setValue("email", email)
-        settings.setValue("password", password)
-        settings.setValue("outlet", outlet)
         settings.setValue("target_url", target_url)
-        settings.setValue("date_from", date_from)
-        settings.setValue("date_to", date_to)
-        settings.setValue("folder_id", folder_id)
-        settings.setValue("exec_time", exec_time)
 
         self.accept()
 
@@ -201,15 +153,7 @@ class MainUi(QMainWindow, Ui_MainWindow):
         self.btn_stop.setEnabled(True)
         self.btn_close.setEnabled(False)
 
-        # schedule tasks
-        exec_time = self.settings_dialog.te_exec_time.time().toString('HH:mm')
-        schedule.every().day.at(exec_time).do(self.bot_thread_action)
-        # Start the background thread
-        self.stop_run_continuously = run_continuously()
-        self.bot.log("Scheduled a task at {0}".format(exec_time))
-
-    def bot_thread_action(self):
-        self.bot.extract(self.m_workbook)
+        self.bot.extract()
 
     def slot_log(self, msg):
         self.te_log.append(msg)
@@ -218,8 +162,6 @@ class MainUi(QMainWindow, Ui_MainWindow):
         self.btn_start.setEnabled(True)
         self.btn_stop.setEnabled(False)
         self.btn_close.setEnabled(True)
-
-        self.stop_run_continuously.set()
 
     def slot_close(self):
         self.close()
